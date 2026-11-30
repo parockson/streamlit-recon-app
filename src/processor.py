@@ -43,12 +43,12 @@ def process_recon_data(raw_df: pd.DataFrame):
     df['In Xchange'] = df['In Xchange'].astype(str).str.upper().str.strip()
     df['In External'] = df['In External'].astype(str).str.upper().str.strip()
 
-    # Subsets
+    # Subsets based on presence in Xchange and External
     ex_df = df[df['In Xchange'] == 'Y']
     ext_df = df[df['In External'] == 'Y']
     match_df = df[(df['In Xchange'] == 'Y') & (df['In External'] == 'Y')]
     xchange_only_df = df[(df['In Xchange'] == 'Y') & (df['In External'] == 'N')]
-    external_only_df = df[(df['In Xchange'] == 'N') & (df['In External'] == 'Y')]
+    external_only_df = df[(df['In External'] == 'Y') & (df['In Xchange'] == 'N')]
 
     # 1 & 2. Dual-side Summaries
     s1_total = get_dual_summary(ex_df, ext_df)
@@ -65,16 +65,26 @@ def process_recon_data(raw_df: pd.DataFrame):
         "s4_ext_only": s4_ext_only
     }
 
-    # Detailed Transaction Reports
-    target_cols = ['Date Created', 'Transaction ID', 'Phone', 'Xchange Status', 'External Status', 'Xchange Amount', 'External Amount']
+    # Detailed Transaction Reports (IDs, statuses, and amounts side-by-side)
+    target_cols = [
+        'Date Created',
+        'Transaction ID',
+        'Xchange Transaction ID',
+        'Phone',
+        'Xchange Status',
+        'External Status',
+        'Xchange Amount',
+        'External Amount',
+    ]
     col_rename = {
         'Date Created': 'Date',
         'Transaction ID': 'Id',
+        'Xchange Transaction ID': 'xchange ID',
         'Phone': 'phone',
         'Xchange Status': 'exchange status',
         'External Status': 'external status',
         'Xchange Amount': 'xchange amt',
-        'External Amount': 'external amt'
+        'External Amount': 'external amt',
     }
 
     reports = {
